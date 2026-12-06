@@ -40,6 +40,7 @@
     <div class="top__status"><i></i>Available for new projects <span class="sep">/</span> Giza <span id="clock">--:--</span></div>
     <nav class="top__nav" aria-label="Main">
       <a href="#work" data-hover>Work</a>
+      <a href="#ai" data-hover>AI Video</a>
       <a href="#services" data-hover>Services</a>
       <a href="#process" data-hover>Process</a>
       <a href="#about" data-hover>About</a>
@@ -51,10 +52,11 @@
   <div class="sheet" aria-hidden="true">
     <nav>
       <a href="#work"><sup>01</sup>Work</a>
-      <a href="#services"><sup>02</sup>Services</a>
-      <a href="#process"><sup>03</sup>Process</a>
-      <a href="#about"><sup>04</sup>About</a>
-      <a href="#contact"><sup>05</sup>Contact</a>
+      <a href="#ai"><sup>02</sup>AI Video</a>
+      <a href="#services"><sup>03</sup>Services</a>
+      <a href="#process"><sup>04</sup>Process</a>
+      <a href="#about"><sup>05</sup>About</a>
+      <a href="#contact"><sup>06</sup>Contact</a>
     </nav>
     <p><a href="mailto:alking.ody91@gmail.com">alking.ody91@gmail.com</a><br><a href="https://wa.me/201014119539">+20 10 14 11 95 39</a></p>
   </div>
@@ -66,7 +68,7 @@
       <div class="hero__spot" aria-hidden="true"></div>
       <div class="hero__meta">
         <span>Freelance Graphic Designer</span>
-        <span>Social · Print · Packaging · Identity</span>
+        <span>Social · Print · Packaging · Identity · AI Video</span>
         <span>Selected works 2016 — 2026</span>
       </div>
 
@@ -155,12 +157,24 @@
       </div>
     </section>
 
+    <!-- ===== AI VIDEO ===== -->
+    <section class="aiv" id="ai">
+      <div class="aiv__head">
+        <div>
+          <span class="label">( New — AI video ads )</span>
+          <h2 class="display" data-split>AI <i>video</i></h2>
+        </div>
+        <p class="aiv__note">Short vertical ads for Reels, TikTok and Stories — products, food and brand mascots brought to life with AI and finished with my own design and motion. Tap any video to watch it with sound.</p>
+      </div>
+      <div class="aiv__grid" id="aivGrid"></div>
+    </section>
+
     <!-- ===== SERVICES ===== -->
     <section class="services" id="services">
       <div class="services__head">
         <div>
           <span class="label">( What I do )</span>
-          <h2 class="display" data-split>Four <i>disciplines</i></h2>
+          <h2 class="display" data-split>Five <i>disciplines</i></h2>
         </div>
         <p class="services__note">Pick one service or bring me the whole brand — every piece is designed to look premium and work hard for your business.</p>
       </div>
@@ -205,6 +219,16 @@
             <a href="#contact" class="card__cta" data-need="Logo / brand identity">Build my brand identity <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           </div>
           <div class="card__imgs"><img src="assets/identity/sg-stationery.webp" alt="" loading="lazy"><img src="assets/identity/u-hero.webp" alt="" loading="lazy"><img src="assets/identity/lemon-main.webp" alt="" loading="lazy"></div>
+        </article>
+        <article class="card" style="--i:4">
+          <div class="card__num">05</div>
+          <div class="card__body">
+            <h3>AI Video Ads</h3>
+            <p>Short vertical video ads made with AI — product reveals, food close-ups and brand mascots, finished with your branding and ready for Reels, TikTok and Stories.</p>
+            <ul><li>Product ads</li><li>Food &amp; menu</li><li>Brand mascots</li><li>Reels &amp; TikTok</li></ul>
+            <a href="#contact" class="card__cta" data-need="AI video ad">Get an AI video ad <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+          <div class="card__imgs card__imgs--tall"><img src="media/ai/erth-city.webp" alt="" loading="lazy"><img src="media/ai/fishdoor-anniversary.webp" alt="" loading="lazy"><img src="media/ai/roastery.webp" alt="" loading="lazy"></div>
         </article>
       </div>
     </section>
@@ -282,6 +306,7 @@
           <button class="chip" data-need="Print design">Print</button>
           <button class="chip" data-need="Packaging design">Packaging</button>
           <button class="chip" data-need="Logo / brand identity">Logo &amp; identity</button>
+          <button class="chip" data-need="AI video ad">AI video</button>
           <button class="chip" data-need="Something else">Something else</button>
         </div>
         <div class="brief__go">
@@ -305,6 +330,17 @@
       <a href="#top">Back to top ↑</a>
     </div>
   </footer>
+
+  <!-- ===== AI VIDEO PLAYER ===== -->
+  <div class="vbox" role="dialog" aria-modal="true" aria-label="Video" hidden>
+    <div class="vbox__in">
+      <video playsinline controls preload="none"></video>
+      <div class="vbox__cap"><b></b><span></span></div>
+    </div>
+    <button class="vbox__prev" aria-label="Previous video"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="vbox__next" aria-label="Next video"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="vbox__close" aria-label="Close video"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
 
   <!-- ===== CASE STUDY ===== -->
   <div class="case" role="dialog" aria-modal="true" aria-label="Project" hidden>

@@ -365,9 +365,88 @@
   reel.addEventListener('ended', () => { reelSec.classList.remove('playing'); reel.controls = false; });
 
   /* ---------------------------------------------------------
+     AI VIDEO — muted loops play while on screen; click opens the full video with sound
+     --------------------------------------------------------- */
+  const AIV = [
+    ['erth-city', 'ERTH', 'Giant bottle over Cairo', 'Perfume · CGI ad'],
+    ['fishdoor-anniversary', 'Fish Door', 'Anniversary', 'Restaurant · Mascot'],
+    ['roastery', 'The Roastery', 'Flavoured coffee', 'Product · Packaging'],
+    ['erth-coral', 'ERTH', 'Nude Coral Diamond', 'Perfume · Product'],
+    ['fishdoor-mazmaza', 'Fish Door', 'The Mazmaza platter', 'Restaurant · Mascot'],
+    ['macaroni-pasta', 'Macaroni', 'Creamy penne', 'Food · Menu'],
+    ['fishdoor-catch', 'Fish Door', 'Fresh catch', 'Restaurant · Mascot'],
+    ['macaroni-grill', 'Macaroni', 'Grilled chicken', 'Food · Menu'],
+    ['macaroni-keeta', 'Macaroni × Keeta', '20% off promo', 'Food · Offer']
+  ];
+  const aivGrid = $('#aivGrid');
+  aivGrid.innerHTML = AIV.map(([k, brand, title, kind], i) =>
+    `<button class="vid" data-i="${i}" aria-label="Play ${brand} — ${title}">
+      <img src="media/ai/${k}.webp" alt="" loading="lazy">
+      <video muted loop playsinline preload="none" data-src="media/ai/${k}-loop.mp4"></video>
+      <span class="vid__ai">AI</span>
+      <span class="vid__play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+      <span class="vid__cap"><b>${brand}</b><span>${title}</span></span>
+    </button>`).join('') +
+    `<a href="#contact" class="vid vid--cta" data-need="AI video ad">
+      <span class="vid__ai">Next</span>
+      <b>Your brand<br><i>next.</i></b>
+      <span>Get an AI video ad <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>`;
+  const vids = $$('.vid:not(.vid--cta)', aivGrid);
+  $('.vid--cta', aivGrid).addEventListener('click', e => pickNeed(e.currentTarget.dataset.need));
+  const aivCta = $('.vid--cta', aivGrid);
+  aivCta.style.transitionDelay = '320ms';
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { aivCta.classList.add('in'); o.disconnect(); } }, { threshold: 0.2 }).observe(aivCta);
+  vids.forEach((v, i) => { v.style.transitionDelay = `${(i % 5) * 80}ms`; });
+  const loopIO = new IntersectionObserver(es => es.forEach(e => {
+    const card = e.target, vd = $('video', card);
+    if (e.isIntersecting) {
+      card.classList.add('in');
+      if (reduce) return;
+      if (!vd.src) vd.src = vd.dataset.src;
+      vd.play().then(() => card.classList.add('playing')).catch(() => {});
+    } else if (vd.src) { vd.pause(); }
+  }), { threshold: 0.35 });
+  vids.forEach(v => loopIO.observe(v));
+
+  const vb = $('.vbox'), vbVid = $('video', vb);
+  let vbCur = 0;
+  function showVid(i) {
+    vbCur = (i + AIV.length) % AIV.length;
+    const [k, brand, title, kind] = AIV[vbCur];
+    vbVid.poster = `media/ai/${k}.webp`; vbVid.src = `media/ai/${k}.mp4`;
+    $('.vbox__cap b', vb).textContent = `${brand} — ${title}`;
+    $('.vbox__cap span', vb).textContent = kind;
+    vbVid.play().catch(() => {});
+  }
+  function openVid(i) {
+    vids.forEach(v => { const d = $('video', v); if (d.src) d.pause(); });
+    vb.hidden = false; requestAnimationFrame(() => vb.classList.add('on'));
+    document.body.classList.add('lock'); showVid(i);
+  }
+  function closeVid() {
+    vbVid.pause(); vb.classList.remove('on');
+    setTimeout(() => { vb.hidden = true; vbVid.removeAttribute('src'); vbVid.load(); }, 350);
+    document.body.classList.remove('lock');
+    vids.forEach(v => { const d = $('video', v); if (d.src && v.getBoundingClientRect().top < innerHeight) d.play().catch(() => {}); });
+  }
+  vids.forEach(v => v.addEventListener('click', () => openVid(+v.dataset.i)));
+  $('.vbox__close').addEventListener('click', closeVid);
+  $('.vbox__prev').addEventListener('click', () => showVid(vbCur - 1));
+  $('.vbox__next').addEventListener('click', () => showVid(vbCur + 1));
+  vb.addEventListener('click', e => { if (e.target === vb) closeVid(); });
+  vbVid.addEventListener('ended', () => showVid(vbCur + 1));
+  document.addEventListener('keydown', e => {
+    if (vb.hidden) return;
+    if (e.key === 'Escape') closeVid();
+    if (e.key === 'ArrowRight') showVid(vbCur + 1);
+    if (e.key === 'ArrowLeft') showVid(vbCur - 1);
+  });
+
+  /* ---------------------------------------------------------
      REVEALS + COUNTERS
      --------------------------------------------------------- */
-  const rvSel = ['.statement .label', '.index__head .label', '.index__filters', '.services__head .label', '.services__note',
+  const rvSel = ['.statement .label', '.index__head .label', '.aiv__head .label', '.aiv__note', '.index__filters', '.services__head .label', '.services__note',
     '.process__head .label', '.about__text .label', '.about__lead', '.about__table', '.about__text > .btn', '.marks__head .label',
     '.brief', '.fact', '.step', '.contact__cols > div', '.contact__top > .label'];
   $$(rvSel.join(',')).forEach(el => el.classList.add('rv'));
@@ -482,12 +561,12 @@
     document.addEventListener('mouseenter', () => cursor.classList.add('on'));
     document.addEventListener('mouseover', e => {
       const t = e.target;
-      const big = t.closest('.row, .hl, .mark, .case__gallery button');
+      const big = t.closest('.row, .hl, .mark, .vid, .case__gallery button');
       const link = t.closest('a, button, .chip');
       cursor.classList.toggle('big', !!big);
       cursor.classList.toggle('link', !big && !!link);
-      cursor.classList.toggle('hide', !!t.closest('.reel__btn, .zoom, video'));
-      if (big) ringLab.textContent = t.closest('.case__gallery button, .mark') ? 'Zoom' : t.closest('.hl') ? 'View' : 'Open';
+      cursor.classList.toggle('hide', !!t.closest('.reel__btn, .reel video, .zoom, .vbox'));
+      if (big) ringLab.textContent = t.closest('.case__gallery button, .mark') ? 'Zoom' : t.closest('.hl') ? 'View' : t.closest('.vid') ? 'Play' : 'Open';
     });
   }
 
