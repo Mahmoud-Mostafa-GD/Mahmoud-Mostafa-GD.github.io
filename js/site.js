@@ -368,7 +368,7 @@
      AI VIDEO — muted loops play while on screen; click opens the full video with sound
      --------------------------------------------------------- */
   const AIV = [
-    ['erth-city', 'ERTH', 'Giant bottle over Cairo', 'Perfume · CGI ad'],
+    ['erth-city', 'ERTH', 'Giant bottle over El Bagour', 'Perfume · CGI ad'],
     ['fishdoor-anniversary', 'Fish Door', 'Anniversary', 'Restaurant · Mascot'],
     ['roastery', 'The Roastery', 'Flavoured coffee', 'Product · Packaging'],
     ['erth-coral', 'ERTH', 'Nude Coral Diamond', 'Perfume · Product'],
