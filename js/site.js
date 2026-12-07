@@ -14,6 +14,31 @@
   const WA = 'https://wa.me/201014119539';
 
   /* ---------------------------------------------------------
+     LANGUAGE — <head> sets <html lang="ar" dir="rtl"> before paint;
+     here every [data-ar] swaps to its Arabic copy before anything is split or measured
+     --------------------------------------------------------- */
+  const AR = document.documentElement.lang === 'ar';
+  const T = (en, ar) => (AR ? ar : en);
+  const hasAr = s => /[؀-ۿ]/.test(s);
+  if (AR) {
+    $$('[data-ar]').forEach(el => { el.innerHTML = el.dataset.ar; });
+    $$('[data-ar-label]').forEach(el => el.setAttribute('aria-label', el.dataset.arLabel));
+    $$('[data-ar-href]').forEach(el => el.setAttribute('href', el.dataset.arHref));
+    $$('[data-ar-lang]').forEach(el => el.setAttribute('lang', el.dataset.arLang));
+  }
+  // keep the section you were reading when switching language
+  $$('.lang').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const next = AR ? 'en' : 'ar';
+    try { localStorage.setItem('lang', next); } catch (_) {}
+    location.href = `${location.pathname}?lang=${next}${location.hash}`;
+  }));
+  const CAT = { 'All': 'الكل', 'Social Media': 'سوشيال ميديا', 'Print': 'مطبوعات', 'Packaging': 'تغليف', 'Identity': 'هوية بصرية' };
+  const NEED = { 'Social media designs': 'تصاميم سوشيال ميديا', 'Print design': 'تصاميم مطبوعات', 'Packaging design': 'تصميم تغليف',
+    'Logo / brand identity': 'شعار وهوية بصرية', 'AI video ad': 'إعلان فيديو بالذكاء الاصطناعي', 'Something else': 'شيء آخر' };
+  const cat = d => T(d, CAT[d] || d);
+
+  /* ---------------------------------------------------------
      DATA — 18 projects
      --------------------------------------------------------- */
   const S = (c, list) => list.map(n => `assets/social/c${c}-${n}.webp`);
@@ -82,6 +107,47 @@
       meta: [['Client', 'GHAZL Furniture'], ['Deliverables', 'Logo · Sketch · Mockup']] }
   ];
 
+  // Arabic copy per project (written for Arabic readers, not word-for-word): name (if not a brand), description, meta
+  const P_AR = {
+    anvil: { desc: 'إطلاق كورسات وحملات توظيف لجهة تدريب في المجال الطبي — برامج إدارة دورة الإيرادات والترميز الطبي تُروى بلون أزرق نظيف، وأفكار 3D جريئة، وتسلسل واضح باللغتين.',
+      meta: [['المجال', 'تعليم طبي'], ['المطلوب', 'سوشيال ميديا · بانرات'], ['المقاس', 'مقاسات متعددة']] },
+    rehab: { desc: 'حملة سوشيال لمركز أشعة مقطعية ورنين — عروض شهرية وبوستات توعية وإبراز للخدمات، بلون تركوازي هادئ ودمج صور واقعي يجعل التقنية الطبية أقرب للناس.',
+      meta: [['المجال', 'أشعة CT و MRI'], ['المطلوب', 'حملة سوشيال ميديا'], ['المقاس', '1080 × 1440']] },
+    bio: { desc: 'تصاميم بروح تقنية لشركة معلوماتية حيوية وذكاء اصطناعي — علوم معقدة تتحول لأفكار جريئة تلفت النظر، بمجسمات 3D مضيئة ونظام ألوان أزرق وأخضر.',
+      meta: [['المجال', 'تقنية حيوية · AI · علوم بيانات'], ['المطلوب', 'سوشيال ميديا · أفكار 3D'], ['المقاس', '1080 × 1080']] },
+    majestic: { desc: 'محتوى ودود يبني الثقة لعيادة أسنان — لحظات حقيقية، وعناوين عربية واضحة، وهوية زرقاء عميقة تجعل كل بوست معروفًا من أول نظرة.',
+      meta: [['المجال', 'طب الأسنان'], ['المطلوب', 'حملة سوشيال ميديا'], ['المقاس', '1080 × 1350']] },
+    premium: { desc: 'لغة بصرية دافئة وفاخرة لمجمع عيادات متعدد التخصصات — درجات البيج والذهبي، وخطوط أنيقة، وحكايات إنسانية لكل تخصص.',
+      meta: [['المجال', 'رعاية صحية متعددة التخصصات'], ['المطلوب', 'حملة سوشيال ميديا'], ['المقاس', '1080 × 1440']] },
+    innova: { desc: 'بوستات عروض لمركز علاج طبيعي وتخسيس — باقات وتفاصيل جلسات وأرقام كبيرة تجعل كل عرض مفهومًا من نظرة.',
+      meta: [['المجال', 'علاج طبيعي · تخسيس'], ['المطلوب', 'عروض · سوشيال ميديا'], ['المقاس', '1080 × 1440']] },
+    eitqan: { desc: 'محتوى مؤسسي نظيف لمكتب محاسبة — أسئلة مباشرة، وصور احترافية، ولمسة حمراء واثقة تقدّم العلامة كمستشار خبير.',
+      meta: [['المجال', 'مالية · محاسبة'], ['المطلوب', 'سوشيال ميديا للشركات'], ['المقاس', '1080 × 1440']] },
+    signs: { name: 'لافتات وبانرات', desc: 'لافتات كبيرة لعيادات ومعامل وصيدليات ومكاتب محاماة ومحلات — خطوط عربية جريئة وتباين عالٍ يُقرأ من الرصيف المقابل.',
+      meta: [['العملاء', 'معامل · عيادات · صيدليات · محلات'], ['المطلوب', 'لافتات · بيلبوردات · بانرات'], ['المقاس', 'طباعة كبيرة']] },
+    folders: { name: 'بروشورات وفولدرات', desc: 'بروشورات وفولدرات تحوّل قائمة خدمات طويلة لقراءة منظمة — أغلفة قوية وتسلسل واضح وبيانات تواصل لا تضيع.',
+      meta: [['العملاء', 'المستقبل · دينا لاب · ميجا لاب · إعمار'], ['المطلوب', 'بروشورات · فولدرات'], ['المقاس', 'A4 مفتوح']] },
+    cards: { name: 'كروت بيزنس', desc: 'كروت بيزنس وأدوات مكتبية لمطابع وصيدليات ومحلات ومهنيين — وجه وظهر بنظام واضح لبيانات التواصل.',
+      meta: [['العملاء', 'PrintXel · بدير · صيدلية مجدي · مزايا'], ['المطلوب', 'كروت بيزنس · أدوات مكتبية'], ['المقاس', '9 × 5.5 سم']] },
+    bottles: { name: 'عبوات أسمدة', desc: 'مجموعة كاملة من ملصقات عبوات الأسمدة السائلة — لكل منتج لونه واسمه الواضح باللغتين، ونظام ملصق واحد يجعل المجموعة عائلة واحدة على الرف.',
+      meta: [['المجال', 'زراعة · أسمدة'], ['المطلوب', 'ملصقات عبوات · نظام مجموعة'], ['القطع', '10 منتجات']] },
+    bags: { name: 'أكياس وأظرف', desc: 'أكياس وشكائر وأظرف لمنتجات أسمدة وأغذية — اسم منتج قوي، ومعلومات استخدام واضحة، وحضور على الرف في كل حجم.',
+      meta: [['المجال', 'زراعة · أغذية'], ['المطلوب', 'أكياس · شكائر · أظرف'], ['القطع', '12 تصميم']] },
+    boxes: { name: 'ملصقات وعلب', desc: 'ملصقات وعلب وجرادل تمدّ خط المنتجات لكل الأشكال مع الحفاظ على علامة معروفة من أول نظرة.',
+      meta: [['المجال', 'زراعة · تجزئة'], ['المطلوب', 'ملصقات · علب · جرادل'], ['القطع', '12 تصميم']] },
+    sg: { name: 'بوابة الخدمات', desc: 'هوية كاملة لتطبيق يجمع الخدمات الحكومية السعودية في مكان واحد — رمز نخلة وبوابة، وألوان خضراء وزرقاء هادئة، ونقش خاص، ونظام كامل للأدوات المكتبية والبطاقات والتطبيقات الرقمية.',
+      meta: [['العميل', 'تطبيق بوابة الخدمات · السعودية'], ['المطلوب', 'شعار · دليل هوية · أدوات مكتبية'], ['الألوان', '#38B48B · #007F3E · #005C99'], ['الخط', 'DIN Next LT Arabic']] },
+    union: { name: 'الاتحاد للأسمدة', desc: 'شعار على شكل شارة يجمع مصافحة وورقة نبات وقطرة ماء — الشراكة والنمو في علامة واحدة — بألوان برتقالي وأخضر جريئة ونقش متكرر للتغليف وأيقونات التطبيق.',
+      meta: [['العميل', 'الاتحاد للأسمدة'], ['المطلوب', 'شعار · ألوان · نقش · أيقونات'], ['الألوان', '#F7941D · #007F3E']] },
+    crown: { desc: 'تاج فوق دفة سفينة لعلامة حفلات زفاف على اليخوت — معروض بالألوان، وبالأبيض والأسود، ومعكوسًا، وكاسكتش، وعلى موك أب ورقي.',
+      meta: [['العميل', 'Crown Wedding Party'], ['المطلوب', 'شعار · نسخ متعددة · موك أب']] },
+    lemon: { desc: 'نظام شعار مونوجرام باللغتين لسبا — لوحات للشعار الرئيسي والثانوي والفكرة بألوان الكريمي والرملي والتركوازي الغامق.',
+      meta: [['العميل', 'Lemon Tree Spa'], ['المطلوب', 'نظام شعار · ألوان'], ['الألوان', '#FFF2D9 · #BCA37F · #113946']] },
+    ghazl: { name: 'غزل للأثاث', desc: 'شعار لمعرض أثاث يحوّل حرف G إلى دولاب — من أول اسكتش حتى موك أب على حائط في مكان حقيقي.',
+      meta: [['العميل', 'غزل للأثاث'], ['المطلوب', 'شعار · اسكتش · موك أب']] }
+  };
+  if (AR) P.forEach(p => { const a = P_AR[p.key]; if (!a) return; if (a.name) { p.name = a.name; p.full = a.name; } p.desc = a.desc; p.meta = a.meta; });
+
   const HIGHLIGHTS = [
     ['assets/social/c7-5.webp', 'anvil'], [pr('sign-04'), 'signs'], [pk(20), 'bottles'], [vi('sg-stationery'), 'sg'],
     ['assets/social/c4-1.webp', 'premium'], [pr('folder-01'), 'folders'], [vi('u-fields'), 'union'], ['assets/social/c2-1.webp', 'bio'],
@@ -105,6 +171,7 @@
   // [data-chars] → one .ch per letter (spaces become non-breaking so they keep width)
   $$('[data-chars]').forEach(el => {
     const t = el.textContent.trim();
+    if (hasAr(t)) { el.innerHTML = `<span class="ch" style="--c:0">${t}</span>`; return; }
     el.innerHTML = [...t].map((c, i) => `<span class="ch" style="--c:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
   });
   // [data-split] → words rise out of a mask; an <i> moves as one unit so its foil gradient stays intact
@@ -149,7 +216,8 @@
     const h1 = $('#hw1'), h2 = $('#hw2'), arch = $('.hero__arch'), name = $('.hero__name');
     const W = name.clientWidth, vh = innerHeight;
     const r1 = w100(h1) / 100, r2 = w100(h2) / 100;             // word width per px of font-size
-    const a = ink('MAHMOUD', 100), b = ink('MOSTAFA', 100);
+    const t1 = h1.textContent, t2 = h2.textContent;
+    const a = ink(t1, 100), b = ink(t2, 100);
     const GAP = 0.07;                                            // gap between the two words (em)
     const k = (a.bottom - a.top + b.bottom - b.top) / 100 + GAP; // ink height of both lines (em)
     let s, H;
@@ -162,7 +230,7 @@
       H = k * s;
     }
     h1.style.fontSize = h2.style.fontSize = s + 'px';
-    const i1 = ink('MAHMOUD', s), i2 = ink('MOSTAFA', s), pad = 6;
+    const i1 = ink(t1, s), i2 = ink(t2, s), pad = 6;
     h1.style.marginTop = (pad - i1.top) + 'px';                                   // ink starts `pad` below the top
     h2.style.marginTop = (s * GAP - ((s - i1.bottom) + i2.top)) + 'px';           // even gap between words
     arch.style.height = H + 'px'; arch.style.width = H * 0.74 + 'px';
@@ -187,8 +255,8 @@
      STATEMENT — word by word
      --------------------------------------------------------- */
   const st = $('[data-words]');
-  const GOLD = new Set(['premium', 'clearly', 'identities.']);
-  st.innerHTML = st.textContent.trim().split(/\s+/).map(w => `<span class="w${GOLD.has(w.replace(/[—,]/g, '')) ? ' gold' : ''}">${w}</span>`).join(' ');
+  const GOLD = new Set(AR ? ['فاخرة', 'بوضوح', 'الكاملة.'] : ['premium', 'clearly', 'identities.']);
+  st.innerHTML = st.textContent.trim().split(/\s+/).map(w => `<span class="w${GOLD.has(w.replace(/[—,،]/g, '')) ? ' gold' : ''}">${w}</span>`).join(' ');
   const words = $$('.w', st);
 
   /* ---------------------------------------------------------
@@ -199,7 +267,7 @@
   const groups = ['All', 'Social Media', 'Print', 'Packaging', 'Identity'];
   filters.innerHTML = groups.map((g, i) => {
     const n = g === 'All' ? P.length : P.filter(p => p.d === g).length;
-    return `<button class="filt${i ? '' : ' on'}" data-g="${g}">${g}<sup>${pad2(n)}</sup></button>`;
+    return `<button class="filt${i ? '' : ' on'}" data-g="${g}">${cat(g)}<sup>${pad2(n)}</sup></button>`;
   }).join('');
 
   function renderIndex(g) {
@@ -210,8 +278,8 @@
           <img class="row__thumb" src="${p.cover}" alt="" loading="lazy">
           <span class="row__n">${pad2(i + 1)}</span>
           <span class="row__name">${p.name}</span>
-          <span class="row__cat">${p.d}</span>
-          <span class="row__pcs">${pad2(p.items.length)} pcs</span>
+          <span class="row__cat">${cat(p.d)}</span>
+          <span class="row__pcs">${pad2(p.items.length)} ${T('pcs', 'قطعة')}</span>
           <span class="row__arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
         </button>
       </li>`).join('');
@@ -249,7 +317,7 @@
   const hs = $('.hscroll'), track = $('.hscroll__track'), hbar = $('.hscroll__bar span');
   track.insertAdjacentHTML('beforeend', HIGHLIGHTS.map(([src, key], k) => {
     const p = P.find(x => x.key === key);
-    return `<figure class="hl" data-key="${key}"><div class="hl__img"><img src="${src}" alt="${p.name}" decoding="async"></div><figcaption><b>${pad2(k + 1)}</b>${p.full || p.name} — ${p.d}</figcaption></figure>`;
+    return `<figure class="hl" data-key="${key}"><div class="hl__img"><img src="${src}" alt="${p.name}" decoding="async"></div><figcaption><b>${pad2(k + 1)}</b>${p.full || p.name} — ${cat(p.d)}</figcaption></figure>`;
   }).join(''));
   $$('.hl', track).forEach(f => f.addEventListener('click', () => openCase(P.findIndex(p => p.key === f.dataset.key))));
   let hDist = 0;
@@ -280,13 +348,13 @@
     cur = (i + P.length) % P.length;
     const p = P[cur], nx = P[(cur + 1) % P.length];
     $('.case__no').textContent = `${pad2(cur + 1)} / ${pad2(P.length)}`;
-    $('.case__crumb').textContent = `${p.d} — ${p.full || p.name}`;
-    $('.case__cat').textContent = `${p.d} · ${pad2(p.items.length)} pieces`;
+    $('.case__crumb').textContent = `${cat(p.d)} — ${p.full || p.name}`;
+    $('.case__cat').textContent = `${cat(p.d)} · ${pad2(p.items.length)} ${T('pieces', 'قطعة')}`;
     $('.case__title').textContent = p.full || p.name;
     $('.case__desc').textContent = p.desc;
     $('.case__meta').innerHTML = p.meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
     gal.className = 'case__gallery cols-' + (p.cols || 3);
-    gal.innerHTML = p.items.map(s => `<button aria-label="Zoom image"><img src="${s}" alt="${p.name}" loading="lazy" decoding="async"></button>`).join('');
+    gal.innerHTML = p.items.map(s => `<button aria-label="${T('Zoom image', 'تكبير الصورة')}"><img src="${s}" alt="${p.name}" loading="lazy" decoding="async"></button>`).join('');
     $$('button', gal).forEach(b => { galIO.observe(b); b.addEventListener('click', () => zoom($('img', b).src)); });
     $('.case__following b').textContent = nx.full || nx.name;
     $('.case__hire').dataset.need = p.d === 'Social Media' ? 'Social media designs' : p.d === 'Print' ? 'Print design' : p.d === 'Packaging' ? 'Packaging design' : 'Logo / brand identity';
@@ -335,7 +403,8 @@
   const waGo = $('#waGo');
   function pickNeed(need) {
     $$('.chip').forEach(c => c.classList.toggle('is-on', c.dataset.need === need));
-    const url = `${WA}?text=${encodeURIComponent(`Hi Mahmoud, I'd like to talk about: ${need}`)}`;
+    const msg = AR ? `أهلًا محمود، حابب أتكلم معاك بخصوص: ${NEED[need] || need}` : `Hi Mahmoud, I'd like to talk about: ${need}`;
+    const url = `${WA}?text=${encodeURIComponent(msg)}`;
     waGo.href = url; talk.href = url;
   }
   $$('.chip').forEach(c => c.addEventListener('click', () => pickNeed(c.dataset.need)));
@@ -368,19 +437,19 @@
      AI VIDEO — muted loops play while on screen; click opens the full video with sound
      --------------------------------------------------------- */
   const AIV = [
-    ['erth-city', 'ERTH', 'Giant bottle over El Bagour', 'Perfume · CGI ad'],
-    ['fishdoor-anniversary', 'Fish Door', 'Anniversary', 'Restaurant · Mascot'],
-    ['roastery', 'The Roastery', 'Flavoured coffee', 'Product · Packaging'],
-    ['erth-coral', 'ERTH', 'Nude Coral Diamond', 'Perfume · Product'],
-    ['fishdoor-mazmaza', 'Fish Door', 'The Mazmaza platter', 'Restaurant · Mascot'],
-    ['macaroni-pasta', 'Macaroni', 'Creamy penne', 'Food · Menu'],
-    ['fishdoor-catch', 'Fish Door', 'Fresh catch', 'Restaurant · Mascot'],
-    ['macaroni-grill', 'Macaroni', 'Grilled chicken', 'Food · Menu'],
-    ['macaroni-keeta', 'Macaroni × Keeta', '20% off promo', 'Food · Offer']
-  ];
+    ['erth-city', 'ERTH', 'Giant bottle over El Bagour', 'Perfume · CGI ad', 'إرث', 'زجاجة عملاقة فوق الباجور', 'عطور · إعلان CGI'],
+    ['fishdoor-anniversary', 'Fish Door', 'Anniversary', 'Restaurant · Mascot', 'فش دور', 'العيد السنوي', 'مطعم · شخصية العلامة'],
+    ['roastery', 'The Roastery', 'Flavoured coffee', 'Product · Packaging', 'ذا روستري', 'قهوة بالنكهات', 'منتج · تغليف'],
+    ['erth-coral', 'ERTH', 'Nude Coral Diamond', 'Perfume · Product', 'إرث', 'Nude Coral Diamond', 'عطور · منتج'],
+    ['fishdoor-mazmaza', 'Fish Door', 'The Mazmaza platter', 'Restaurant · Mascot', 'فش دور', 'صينية المزمزة', 'مطعم · شخصية العلامة'],
+    ['macaroni-pasta', 'Macaroni', 'Creamy penne', 'Food · Menu', 'ماكاروني', 'بيني بالكريمة', 'أكل · منيو'],
+    ['fishdoor-catch', 'Fish Door', 'Fresh catch', 'Restaurant · Mascot', 'فش دور', 'صيد اليوم', 'مطعم · شخصية العلامة'],
+    ['macaroni-grill', 'Macaroni', 'Grilled chicken', 'Food · Menu', 'ماكاروني', 'فراخ مشوية', 'أكل · منيو'],
+    ['macaroni-keeta', 'Macaroni × Keeta', '20% off promo', 'Food · Offer', 'ماكاروني × كيتا', 'خصم 20%', 'أكل · عرض']
+  ].map(([k, b, t, d, ba, ta, da]) => (AR ? [k, ba, ta, da] : [k, b, t, d]));
   const aivGrid = $('#aivGrid');
   aivGrid.innerHTML = AIV.map(([k, brand, title, kind], i) =>
-    `<button class="vid" data-i="${i}" aria-label="Play ${brand} — ${title}">
+    `<button class="vid" data-i="${i}" aria-label="${T('Play', 'تشغيل')} ${brand} — ${title}">
       <img src="media/ai/${k}.webp" alt="" loading="lazy">
       <video muted loop playsinline preload="none" data-src="media/ai/${k}-loop.mp4"></video>
       <span class="vid__ai">AI</span>
@@ -388,9 +457,9 @@
       <span class="vid__cap"><b>${brand}</b><span>${title}</span></span>
     </button>`).join('') +
     `<a href="#contact" class="vid vid--cta" data-need="AI video ad">
-      <span class="vid__ai">Next</span>
-      <b>Your brand<br><i>next.</i></b>
-      <span>Get an AI video ad <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      <span class="vid__ai">${T('Next', 'التالي')}</span>
+      <b>${T('Your brand<br><i>next.</i>', 'علامتك<br><i>التالية.</i>')}</b>
+      <span>${T('Get an AI video ad', 'اطلب إعلان فيديو AI')} <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>`;
   const vids = $$('.vid:not(.vid--cta)', aivGrid);
   $('.vid--cta', aivGrid).addEventListener('click', e => pickNeed(e.currentTarget.dataset.need));
@@ -448,9 +517,9 @@
      --------------------------------------------------------- */
   const rvSel = ['.statement .label', '.index__head .label', '.aiv__head .label', '.aiv__note', '.index__filters', '.services__head .label', '.services__note',
     '.process__head .label', '.about__text .label', '.about__lead', '.about__table', '.about__text > .btn', '.marks__head .label',
-    '.brief', '.fact', '.step', '.contact__cols > div', '.contact__top > .label'];
+    '.brief', '.fact', '.step', '.values__head .label', '.values__note', '.val', '.contact__cols > div', '.contact__top > .label'];
   $$(rvSel.join(',')).forEach(el => el.classList.add('rv'));
-  [['.fact', 120], ['.step', 140], ['.contact__cols > div', 90]].forEach(([s, d]) => $$(s).forEach((el, i) => { el.style.transitionDelay = `${i * d}ms`; }));
+  [['.fact', 120], ['.step', 140], ['.val', 90], ['.contact__cols > div', 90]].forEach(([s, d]) => $$(s).forEach((el, i) => { el.style.transitionDelay = `${i * d}ms`; }));
   $$('.mark').forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 90}ms`; });
 
   const io = new IntersectionObserver(es => es.forEach(e => {
@@ -566,7 +635,7 @@
       cursor.classList.toggle('big', !!big);
       cursor.classList.toggle('link', !big && !!link);
       cursor.classList.toggle('hide', !!t.closest('.reel__btn, .reel video, .zoom, .vbox'));
-      if (big) ringLab.textContent = t.closest('.case__gallery button, .mark') ? 'Zoom' : t.closest('.hl') ? 'View' : t.closest('.vid') ? 'Play' : 'Open';
+      if (big) ringLab.textContent = t.closest('.case__gallery button, .mark') ? T('Zoom', 'تكبير') : t.closest('.hl') ? T('View', 'عرض') : t.closest('.vid') ? T('Play', 'تشغيل') : T('Open', 'فتح');
     });
   }
 
@@ -611,7 +680,7 @@
   const mb = $('.top__menu');
   function setMenu(on) {
     document.body.classList.toggle('menu', on); document.body.classList.toggle('lock', on);
-    mb.setAttribute('aria-expanded', on); $('span', mb).textContent = on ? 'Close' : 'Menu';
+    mb.setAttribute('aria-expanded', on); $('span', mb).textContent = on ? T('Close', 'إغلاق') : T('Menu', 'القائمة');
     $('.sheet').setAttribute('aria-hidden', !on);
   }
   mb.addEventListener('click', () => setMenu(!document.body.classList.contains('menu')));
