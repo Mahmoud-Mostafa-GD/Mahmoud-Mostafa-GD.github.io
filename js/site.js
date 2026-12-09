@@ -51,6 +51,9 @@
     { key: 'anvil', d: 'Social Media', name: 'Anvil Healthcare', full: 'Anvil Healthcare Solutions', items: S(7, [1, 3, 4, 7, 8, 6, 5, 2]), cover: 'assets/social/c7-5.webp', cols: 2,
       desc: 'Course launches and recruitment campaigns for a healthcare training provider — RCM, medical coding and mapping programs told through clean blue visuals, bold 3D metaphors and a clear bilingual hierarchy.',
       meta: [['Industry', 'Healthcare Education'], ['Deliverables', 'Social Media · Banners'], ['Format', 'Mixed formats']] },
+    { key: 'zoy', d: 'Social Media', name: 'Zone Of Youth', items: S(8, [2, 5, 3, 1, 4, 9, 7, 6, 8]), cover: 'assets/social/c8-2.webp',
+      desc: 'Awareness content for a multi-specialty wellness center in Sheikh Zayed — physical therapy, body recovery, clinical nutrition, non-surgical body contouring and skin & hair care — unified by a calm royal-blue palette, photo-real 3D compositing and bilingual headlines.',
+      meta: [['Industry', 'Wellness · Physical Therapy · Aesthetics'], ['Deliverables', 'Social Media · Awareness Campaign'], ['Format', '1080 × 1440']] },
     { key: 'rehab', d: 'Social Media', name: 'El Rehab Scan', items: S(1, seq(9)), cover: 'assets/social/c1-1.webp',
       desc: 'A promotional social campaign for a CT & MRI diagnostic center — monthly offers, awareness posts and service highlights on a calm clinical teal palette, with photo-real compositing that makes medical technology feel human.',
       meta: [['Industry', 'CT & MRI Radiology'], ['Deliverables', 'Social Media Campaign'], ['Format', '1080 × 1440']] },
@@ -69,9 +72,6 @@
     { key: 'eitqan', d: 'Social Media', name: 'Eitqan', items: S(6, seq(6)), cover: 'assets/social/c6-1.webp',
       desc: 'Clean corporate content for an accounting firm — sharp questions, professional imagery and a confident red accent that positions the brand as the expert advisor.',
       meta: [['Industry', 'Finance · Accounting'], ['Deliverables', 'Corporate Social Media'], ['Format', '1080 × 1440']] },
-    { key: 'zoy', d: 'Social Media', name: 'Zone Of Youth', items: S(8, [5, 3, 1, 4, 2, 9, 7, 6, 8]), cover: 'assets/social/c8-5.webp',
-      desc: 'Awareness content for a multi-specialty wellness center in Sheikh Zayed — physical therapy, body recovery, clinical nutrition, non-surgical body contouring and skin & hair care — unified by a calm royal-blue palette, photo-real 3D compositing and bilingual headlines.',
-      meta: [['Industry', 'Wellness · Physical Therapy · Aesthetics'], ['Deliverables', 'Social Media · Awareness Campaign'], ['Format', '1080 × 1440']] },
 
     { key: 'signs', d: 'Print', name: 'Signage & Banners', items: ['sign-04', 'sign-01', 'sign-02', 'sign-07', 'sign-03', 'sign-05', 'sign-08', 'sign-06'].map(pr).concat([pk(37), pk(8)]), cover: pr('sign-04'), cols: 2,
       desc: 'Large-format signage for clinics, labs, pharmacies, law offices and retail — bold Arabic typography and high-contrast layouts built to be read from across the street.',
@@ -156,7 +156,7 @@
   const HIGHLIGHTS = [
     ['assets/social/c7-5.webp', 'anvil'], [pr('sign-04'), 'signs'], [pk(20), 'bottles'], [vi('sg-stationery'), 'sg'],
     ['assets/social/c4-1.webp', 'premium'], [pr('folder-01'), 'folders'], [vi('u-fields'), 'union'], ['assets/social/c2-1.webp', 'bio'],
-    [vi('crown-8'), 'crown'], [pr('card-01'), 'cards'], [pk(12), 'bags'], ['assets/social/c5-3.webp', 'innova'], ['assets/social/c8-5.webp', 'zoy']
+    [vi('crown-8'), 'crown'], [pr('card-01'), 'cards'], [pk(12), 'bags'], ['assets/social/c5-3.webp', 'innova'], ['assets/social/c8-2.webp', 'zoy']
   ];
 
   const MARKS = [
