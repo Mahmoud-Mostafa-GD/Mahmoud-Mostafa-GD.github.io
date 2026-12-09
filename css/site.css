@@ -643,3 +643,27 @@ html[dir="rtl"] .progress span, html[dir="rtl"] .steps::after, html[dir="rtl"] .
 html[dir="rtl"] .clients__view, html[dir="rtl"] .hscroll__sticky { direction: ltr; }
 html[dir="rtl"] .hscroll__intro, html[dir="rtl"] .hl figcaption { direction: rtl; }
 html[dir="rtl"] .hscroll__bar span { transform-origin: 0 50%; }
+
+/* ---------- pixel buddy (walks around the page; JS sets the position) ---------- */
+.buddy { position: fixed; left: 0; top: 0; z-index: 95; pointer-events: none; opacity: 0; transition: opacity .4s; will-change: transform; }
+.buddy.in { opacity: 1; }
+.buddy__me { pointer-events: auto; display: block; line-height: 0; cursor: pointer; }
+.buddy canvas { width: 90px; height: 102px; image-rendering: pixelated; image-rendering: crisp-edges;
+  /* 1 sprite pixel = 3 css px: a gold pixel outline + a soft glow so he reads on black */
+  filter: drop-shadow(3px 0 0 var(--gold)) drop-shadow(-3px 0 0 var(--gold)) drop-shadow(0 -3px 0 var(--gold)) drop-shadow(0 3px 0 var(--gold)) drop-shadow(0 0 22px rgba(230, 189, 76, .28)); }
+.buddy__bubble { position: fixed; left: 0; top: 0; z-index: 96; max-width: min(260px, calc(100vw - 20px)); padding: 10px 14px; background: #121212; color: var(--white); font-size: 14px; line-height: 1.45; pointer-events: none;
+  /* pixel box: borders without corners */
+  box-shadow: 0 -3px 0 0 var(--gold), 0 3px 0 0 var(--gold), -3px 0 0 0 var(--gold), 3px 0 0 0 var(--gold), 0 0 30px rgba(0, 0, 0, .6);
+  opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+.buddy__bubble.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .25s, visibility 0s; }
+.buddy__bubble.show p { animation: bubble-pop .35s var(--ease); }
+@keyframes bubble-pop { from { transform: translateY(6px); } }
+/* pixel tail pointing at his head (JS sets --tail) */
+.buddy__bubble::after { content: ""; position: absolute; left: var(--tail, 50%); bottom: -9px; width: 9px; height: 3px; background: var(--gold); box-shadow: 0 3px 0 0 var(--gold), -3px -3px 0 0 #121212, 0 -3px 0 0 #121212, 3px -3px 0 0 #121212; }
+.buddy__bubble p { min-height: 1.45em; }
+.buddy__bubble a { display: inline-block; margin-top: 6px; color: var(--gold-l); font-weight: 600; border-bottom: 1px solid currentColor; }
+body.menu .buddy, body.lock .buddy, body.menu .buddy__bubble, body.lock .buddy__bubble { opacity: 0; pointer-events: none; }
+@media (max-width: 820px) {
+  .buddy canvas { width: 60px; height: 68px; filter: drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 0 16px rgba(230, 189, 76, .28)); }
+  .buddy__bubble { font-size: 13px; padding: 8px 12px; }
+}

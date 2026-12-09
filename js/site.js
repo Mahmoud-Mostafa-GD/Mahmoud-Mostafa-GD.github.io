@@ -722,4 +722,265 @@
     fontsReady.then(() => { fitAll(); layoutH(); });
     setTimeout(finish, 4000);
   })();
+
+
+  /* ---------------------------------------------------------
+     PIXEL BUDDY — a full-body pixel-art Mahmoud who lives in the page.
+     He stands on the top edge of a section (PERCHES), strolls along it, comes over
+     to your pointer, jumps to the next section as you scroll (or drops to the bottom
+     of the screen when there's nowhere to stand), talks in a speech bubble and waves.
+     One letter = one pixel (colours in PX). Rows 0–26 = body, legs drawn separately.
+     --------------------------------------------------------- */
+  (() => {
+    const PX = {
+      K: '#0a0807', H: '#201a17', h: '#362d27', t: '#f2c6a8', S: '#e2aa8a', s: '#c08468', l: '#ecc0a8',
+      G: '#161210', L: '#f3d677', E: '#1c1410', M: '#281f1a', m: '#966a56', B: '#403028',
+      T: '#f7f2e8', r: '#a05246', W: '#ece8f0', N: '#1f2538', n: '#131725', b: '#303850',
+      Z: '#cdcdd4', z: '#787882', P: '#2c2c34', Q: '#1a1412',
+    };
+    const BODY = [
+      '....KKKKKKKKKK....',
+      '..KKHHHHHhhhHHKK..',
+      '.KHHHHhhhhHHHHHHK.',
+      'KHHHHHHHHHHHHHHHHK',
+      'KHHHHHHHHHHHHHHHHK',
+      'KHHHtttttttttHHHHK',
+      'KHHSSSSSSSSSSSSHHK',
+      'KHSHHHSSSSSSHHHSHK',
+      'KHGGGGGGGGGGGGGGHK',
+      'sSGllllGSSGllllGSs',
+      'sSGllllGSSGllllGSs',
+      'sSGGGGGGSSGGGGGGSs',
+      'KSSSSSSSsSSSSSSSsK',
+      'KmSSSMMMMMMMMSSsmK',
+      'KmmSSMTTTTTTMSsmmK',
+      '.KmmmSSBBBBSSsmmK.',
+      '..KKmmmBBBBmmmKK..',
+      '....KKKKBBKKKK....',
+      '...KKNNWWWWNNKK...',
+      '..KNNNNKWWKNNNNK..',
+      '.KNNNNNNZzNNNNNNK.',
+      'KbnNNNNNZzNNNNNnNK',
+      'KbnNNNNNZzNNNNNnNK',
+      'KbnNNNNNZzNNNNNnNK',
+      'KSnNNNNNZzNNNNNnSK',
+      'KSKnnnnnnnnnnnnKSK',
+      '.KKPPPPPPPPPPPPKK.',
+    ];
+    const LEG = [['.KPPPPK', '.KPPPPK', '.KPPPPK', 'KQQQQQK', 'KKKKKK.'],     // left, columns 2–8
+                 ['KPPPPK.', 'KPPPPK.', 'KPPPPK.', 'KQQQQQK', '.KKKKKK']];    // right, columns 9–15
+    // right arm raised (row, first column, pixels); mirrored for the left arm
+    const ARM = [[9, 19, 'KKK'], [10, 18, 'KSSSK'], [11, 18, 'KSSSK'], [12, 19, 'KSK'],
+      ...[13, 14, 15, 16, 17, 18, 19, 20].map(r => [r, 19, 'KNK']), [21, 16, 'NNNNNK'], [22, 17, 'KKKK']];
+    const LENS = [3, 11];                       // lens interiors: columns 3–6 and 11–14, rows 9–10
+    const W = 30, H = 34, OX = 6, OY = 1;       // canvas: 6px margin each side for raised arms
+    const FEET = OY + 32;                       // canvas row under the shoes
+
+    const PERCHES = [
+      ['.hero__base', 'Hi, I\'m Mahmoud 👋 welcome!', 'أهلًا، أنا محمود 👋 مرحبًا بك!'],
+      ['.clients'],
+      ['.statement'],
+      ['.facts', '10 years of design — and counting', 'عشر سنوات من التصميم — والعدّ مستمر'],
+      ['#work .index__head', 'Pick any project — it opens a full case study', 'اختر أي مشروع — يفتح لك بكل تفاصيله'],
+      ['#ai .aiv__head', 'AI video ads — tap one to play with sound 🔊', 'إعلانات فيديو بالذكاء الاصطناعي — اضغط للتشغيل 🔊'],
+      ['#services .services__head', 'Need one of these? I\'m available now', 'تحتاج واحدة منها؟ أنا متاح الآن'],
+      ['#process .process__head', 'Four simple steps — no headache', 'أربع خطوات بسيطة — بلا تعقيد'],
+      ['#values .values__head'],
+      ['#about .about__text', 'Yep, that\'s me 😄', 'نعم، هذا أنا 😄'],
+      ['.marks__head'],
+      ['.reel__frame', 'My reel — hit play ▶', 'فيديو أعمالي — شغّله ▶'],
+      ['.contact__top', 'Let\'s talk! Tap me 💬', 'يلا نتكلم! اضغط عليّ 💬'],
+    ].map(([sel, en, ar]) => ({ el: $(sel), line: en && T(en, ar), wave: sel === '.contact__top' || sel === '.hero__base' })).filter(p => p.el);
+
+    // ---------- DOM ----------
+    const box = document.createElement('div');
+    box.className = 'buddy';
+    box.innerHTML = `<button class="buddy__me" type="button" aria-label="${T('Say hi to Mahmoud', 'قل مرحبًا لمحمود')}"><canvas width="${W}" height="${H}"></canvas></button>`;
+    const bubble = document.createElement('div');
+    bubble.className = 'buddy__bubble'; bubble.setAttribute('role', 'status'); bubble.setAttribute('aria-live', 'polite');
+    bubble.innerHTML = '<p></p>';
+    document.body.append(box, bubble);
+    const cv = $('canvas', box), ctx = cv.getContext('2d'), say = $('p', bubble);
+    const smallQ = matchMedia('(max-width: 820px)');
+    let S = smallQ.matches ? 2 : 3;
+    smallQ.addEventListener('change', () => { S = smallQ.matches ? 2 : 3; });
+
+    // ---------- drawing ----------
+    function put(g, x, y, c) { const row = g[y]; if (row && x >= 0 && x < row.length) g[y] = row.slice(0, x) + c + row.slice(x + 1); }
+    function stamp(g, x, y, str) { [...str].forEach((c, i) => { if (c !== '.') put(g, x + i, y, c); }); }
+    function draw(p) {
+      const g = Array.from({ length: H }, () => '.'.repeat(W));
+      // body (the head bobs 1px when breathing)
+      BODY.forEach((row, y) => stamp(g, OX, OY + y + (p.bob && y < 18 ? 1 : 0), row));
+      // legs: lift = 1 left / 2 right, tuck = both
+      LEG.forEach((leg, i) => {
+        const up = p.tuck || p.lift === i + 1 ? 1 : 0;
+        leg.forEach((row, j) => stamp(g, OX + 2 + i * 7, OY + 27 + j - up, row));
+      });
+      // raised arms (the hanging hand on that side goes away)
+      const arm = (side, dx) => {
+        for (let y = 22; y < 26; y++) { put(g, OX + (side ? 16 : 1), OY + y, 'K'); put(g, OX + (side ? 17 : 0), OY + y, '.'); }
+        ARM.forEach(([r, c, str], i) => {
+          const sh = i < 4 ? dx : 0;
+          if (side) stamp(g, OX + c + sh, OY + r, str);
+          else stamp(g, OX + 17 - (c + str.length - 1) - sh, OY + r, [...str].reverse().join(''));
+        });
+      };
+      if (p.armR >= 0) arm(1, p.armR);
+      if (p.armL >= 0) arm(0, p.armL);
+      // eyes
+      const hy = OY + (p.bob ? 1 : 0);
+      for (const lx0 of LENS) {
+        const ex = OX + lx0 + 1 + p.lx;
+        if (p.happy) { put(g, ex, hy + 9, 'E'); put(g, ex + 1, hy + 9, 'E'); put(g, ex - 1, hy + 10, 'E'); put(g, ex + 2, hy + 10, 'E'); }
+        else if (p.blink) { put(g, ex, hy + 10, 's'); put(g, ex + 1, hy + 10, 's'); }
+        else { put(g, ex, hy + 10 + p.ly, 'E'); put(g, ex + 1, hy + 10 + p.ly, 'E'); }
+        if (p.glint >= 0) put(g, OX + lx0 + p.glint, hy + 9, 'L');
+        else put(g, OX + lx0, hy + 9, 'L');
+      }
+      // mouth: 0 smile · 1 open · 2 closed
+      if (p.mouth === 1) stamp(g, OX + 6, hy + 14, 'TKKKKT');
+      if (p.mouth === 2) stamp(g, OX + 6, hy + 14, 'rrrrrr');
+      ctx.clearRect(0, 0, W, H);
+      g.forEach((row, y) => [...row].forEach((c, x) => { const col = PX[c]; if (col) { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); } }));
+    }
+
+    // ---------- talking ----------
+    let talkId = 0, hideT, talking = false, mouth = 0, waveUntil = 0;
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    async function talk(html, { hold = 3800, wave = false } = {}) {
+      const id = ++talkId;
+      clearTimeout(hideT);
+      const tmp = document.createElement('div'); tmp.innerHTML = html;
+      const text = tmp.textContent;
+      say.innerHTML = html; bw = bubble.offsetWidth; bh = bubble.offsetHeight;   // measure the final size first
+      say.textContent = '';
+      bubble.classList.add('show');
+      if (wave) waveUntil = performance.now() + 1700;
+      talking = true;
+      for (let i = 1; i <= text.length; i++) {
+        if (id !== talkId) return;
+        say.textContent = text.slice(0, i);
+        mouth = i % 3 === 0 ? 1 : i % 3 === 1 ? 0 : 2;
+        await wait(reduce ? 0 : 26);
+      }
+      say.innerHTML = html; mouth = 0; talking = false;
+      if (hold) hideT = setTimeout(() => { if (id === talkId) bubble.classList.remove('show'); }, hold);
+    }
+    const said = new Set();
+
+    // ---------- moving around ----------
+    const M = 8, TOP = 66;
+    let x = innerWidth - 80, y = -200, tx = x, dir = -1, cur = null, jump = null, on = false;
+    let glintNext = 4000, idleUntil = 0, resting = false, nextPick = 0, blinkAt = 0, blinkUntil = 0, glintAt = 0, holdUntil = 0;
+    let bw = 0, bh = 0, mx = -1, my = -1, last = performance.now(), lastKey = '';
+    const ground = p => (p ? p.el.getBoundingClientRect().top : innerHeight - 2);
+    function range(p) {
+      const half = W * S / 2 - 6 * S;   // the visible body is narrower than the canvas
+      let a = M + half, b = innerWidth - M - half;
+      if (p) { const r = p.el.getBoundingClientRect(); a = Math.max(a, r.left + half); b = Math.min(b, r.right - half); }
+      return a > b ? [(a + b) / 2, (a + b) / 2] : [a, b];
+    }
+    function pick() {
+      const minY = TOP + H * S * 0.85, maxY = innerHeight - 28;
+      let best = null, bestD = Infinity;
+      for (const p of PERCHES) {
+        const r = p.el.getBoundingClientRect();
+        if (r.width < 120 || r.top < minY || r.top > maxY) continue;
+        if (p === cur) return p;   // stay where you are while it's still on screen
+        const d = Math.abs(r.top - innerHeight * 0.6);
+        if (d < bestD) { best = p; bestD = d; }
+      }
+      return best;   // null = the bottom of the screen
+    }
+    function startJump(p, now) {
+      const [a, b] = range(p);
+      const to = clamp(x + (Math.random() - 0.5) * 220, a, b), gy = ground(p);
+      const dist = Math.hypot(to - x, gy - y);
+      jump = { p, t0: now, x0: x, y0: y, to, dur: reduce ? 1 : clamp(360 + dist * 0.45, 420, 900), h: clamp(36 + dist * 0.22, 46, 150) };
+      resting = false;
+    }
+
+    if (fine) {
+      addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+      document.addEventListener('mouseleave', () => { mx = -1; });
+    }
+    $('.buddy__me', box).addEventListener('click', () => {
+      holdUntil = performance.now() + 8000;
+      talk(T(`Got a project in mind? <a href="${WA}" target="_blank" rel="noopener">Message me on WhatsApp →</a>`,
+        `لديك مشروع في بالك؟ <a href="${WA}" target="_blank" rel="noopener">راسلني على واتساب ←</a>`), { hold: 7000, wave: true });
+    });
+    box.addEventListener('mouseenter', () => { holdUntil = Math.max(holdUntil, performance.now() + 1500); });
+    bubble.addEventListener('mouseenter', () => { clearTimeout(hideT); holdUntil = performance.now() + 4000; });
+    bubble.addEventListener('mouseleave', () => { hideT = setTimeout(() => bubble.classList.remove('show'), 2500); });
+
+    function frame(now) {
+      requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!on) return;
+      let walking = false, air = false;
+
+      if (now > nextPick && !jump) { nextPick = now + 180; const p = pick(); if (p !== cur) startJump(p, now); }
+
+      if (jump) {
+        const t = clamp((now - jump.t0) / jump.dur), e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+        x = lerp(jump.x0, jump.to, e);
+        y = lerp(jump.y0, ground(jump.p), t) - jump.h * 4 * t * (1 - t);
+        dir = Math.sign(jump.to - jump.x0) || dir;
+        air = t < 0.92;
+        if (t >= 1) {
+          cur = jump.p; jump = null; tx = x; idleUntil = now + 900;
+          if (cur && cur.line && !said.has(cur)) { said.add(cur); if (now > holdUntil) talk(cur.line, { wave: cur.wave }); }
+        }
+      } else {
+        y = ground(cur);
+        const [a, b] = range(cur);
+        const free = now > holdUntil && !bubble.classList.contains('show');
+        if (free && mx >= 0 && Math.abs(my - (y - H * S * 0.5)) < 170 && !reduce) {
+          // come and stand next to the pointer (never under it)
+          tx = clamp(mx + (mx > x ? -1 : 1) * W * S * 0.55, a, b); resting = false;
+        } else if (Math.abs(tx - x) < 1.5) {
+          if (!resting) { resting = true; idleUntil = now + 1800 + Math.random() * 4200; }
+          if (free && now > idleUntil && !reduce) { tx = lerp(a, b, Math.random()); resting = false; }
+        }
+        tx = clamp(tx, a, b);
+        const d = tx - x;
+        if (Math.abs(d) > 1.5) { x += Math.sign(d) * Math.min(Math.abs(d), (S === 3 ? 95 : 70) * dt); dir = Math.sign(d); walking = true; }
+        x = clamp(x, a, b);
+      }
+
+      // place him (feet on the line) and the bubble above his head
+      const left = Math.round(x - W * S / 2), top = Math.round(y - FEET * S);
+      box.style.transform = `translate3d(${left}px,${top}px,0)`;
+      if (bubble.classList.contains('show')) {
+        const bx = clamp(x - bw / 2, 10, innerWidth - bw - 10), by = Math.max(TOP + 6, top + 4 * S - bh - 12);
+        bubble.style.transform = `translate3d(${Math.round(bx)}px,${Math.round(by)}px,0)`;
+        bubble.style.setProperty('--tail', `${clamp(x - bx, 16, bw - 22)}px`);
+      }
+
+      // pose
+      if (now > blinkAt) { blinkUntil = now + 130; blinkAt = now + 2200 + Math.random() * 3400; }
+      if (!reduce && now > glintNext) { glintAt = now; glintNext = now + 5000 + Math.random() * 4000; }
+      const waving = now < waveUntil;
+      let lx = 0, ly = 0;
+      if (walking || air) lx = dir;
+      else if (mx >= 0) { const ddx = mx - x; lx = Math.abs(ddx) < 40 ? 0 : Math.sign(ddx); ly = my < top + 6 * S ? -1 : 0; }
+      const p = {
+        lift: air || !walking ? 0 : [1, 0, 2, 0][Math.floor(now / 120) % 4],
+        tuck: air, armL: air ? 0 : -1, armR: air ? 0 : waving ? Math.floor(now / 170) % 2 : -1,
+        happy: waving || air, blink: now < blinkUntil, lx, ly,
+        glint: now - glintAt < 6 * 55 ? Math.floor((now - glintAt) / 55) : -1,
+        mouth: talking ? mouth : 0, bob: !walking && !air && !reduce && Math.floor(now / 850) % 2 === 1,
+      };
+      const key = JSON.stringify(p);
+      if (key !== lastKey) { lastKey = key; draw(p); }
+    }
+    requestAnimationFrame(frame);
+
+    // drop in from the top once the intro curtain is gone
+    const start = () => setTimeout(() => { on = true; box.classList.add('in'); y = -H * S; x = innerWidth * 0.8; }, 500);
+    if (document.body.classList.contains('is-ready')) start();
+    else new MutationObserver((_, mo) => { if (document.body.classList.contains('is-ready')) { mo.disconnect(); start(); } })
+      .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  })();
 })();
