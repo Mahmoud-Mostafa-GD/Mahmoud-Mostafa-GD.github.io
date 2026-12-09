@@ -39,7 +39,7 @@
   const cat = d => T(d, CAT[d] || d);
 
   /* ---------------------------------------------------------
-     DATA — 18 projects
+     DATA — 19 projects
      --------------------------------------------------------- */
   const S = (c, list) => list.map(n => `assets/social/c${c}-${n}.webp`);
   const seq = n => [...Array(n)].map((_, i) => i + 1);
@@ -69,6 +69,9 @@
     { key: 'eitqan', d: 'Social Media', name: 'Eitqan', items: S(6, seq(6)), cover: 'assets/social/c6-1.webp',
       desc: 'Clean corporate content for an accounting firm — sharp questions, professional imagery and a confident red accent that positions the brand as the expert advisor.',
       meta: [['Industry', 'Finance · Accounting'], ['Deliverables', 'Corporate Social Media'], ['Format', '1080 × 1440']] },
+    { key: 'zoy', d: 'Social Media', name: 'Zone Of Youth', items: S(8, [5, 3, 1, 4, 2, 9, 7, 6, 8]), cover: 'assets/social/c8-5.webp',
+      desc: 'Awareness content for a multi-specialty wellness center in Sheikh Zayed — physical therapy, body recovery, clinical nutrition, non-surgical body contouring and skin & hair care — unified by a calm royal-blue palette, photo-real 3D compositing and bilingual headlines.',
+      meta: [['Industry', 'Wellness · Physical Therapy · Aesthetics'], ['Deliverables', 'Social Media · Awareness Campaign'], ['Format', '1080 × 1440']] },
 
     { key: 'signs', d: 'Print', name: 'Signage & Banners', items: ['sign-04', 'sign-01', 'sign-02', 'sign-07', 'sign-03', 'sign-05', 'sign-08', 'sign-06'].map(pr).concat([pk(37), pk(8)]), cover: pr('sign-04'), cols: 2,
       desc: 'Large-format signage for clinics, labs, pharmacies, law offices and retail — bold Arabic typography and high-contrast layouts built to be read from across the street.',
@@ -123,6 +126,8 @@
       meta: [['المجال', 'علاج طبيعي · تخسيس'], ['المطلوب', 'عروض · سوشيال ميديا'], ['المقاس', '1080 × 1440']] },
     eitqan: { desc: 'محتوى مؤسسي نظيف لمكتب محاسبة — أسئلة مباشرة، وصور احترافية، ولمسة حمراء واثقة تقدّم العلامة كمستشار خبير.',
       meta: [['المجال', 'مالية · محاسبة'], ['المطلوب', 'سوشيال ميديا للشركات'], ['المقاس', '1080 × 1440']] },
+    zoy: { desc: 'محتوى توعوي لمركز متعدد التخصصات في الشيخ زايد — علاج طبيعي، وتأهيل الجسم، وتغذية علاجية، ونحت الجسم بدون جراحة، وعلاج البشرة والشعر — بلون أزرق ملكي هادئ، ودمج صور 3D واقعي، وعناوين بالعربي والإنجليزي.',
+      meta: [['المجال', 'علاج طبيعي · تغذية · تجميل'], ['المطلوب', 'سوشيال ميديا · حملة توعية'], ['المقاس', '1080 × 1440']] },
     signs: { name: 'لافتات وبانرات', desc: 'لافتات كبيرة لعيادات ومعامل وصيدليات ومكاتب محاماة ومحلات — خطوط عربية جريئة وتباين عالٍ يُقرأ من الرصيف المقابل.',
       meta: [['العملاء', 'معامل · عيادات · صيدليات · محلات'], ['المطلوب', 'لافتات · بيلبوردات · بانرات'], ['المقاس', 'طباعة كبيرة']] },
     folders: { name: 'بروشورات وفولدرات', desc: 'بروشورات وفولدرات تحوّل قائمة خدمات طويلة لقراءة منظمة — أغلفة قوية وتسلسل واضح وبيانات تواصل لا تضيع.',
@@ -151,7 +156,7 @@
   const HIGHLIGHTS = [
     ['assets/social/c7-5.webp', 'anvil'], [pr('sign-04'), 'signs'], [pk(20), 'bottles'], [vi('sg-stationery'), 'sg'],
     ['assets/social/c4-1.webp', 'premium'], [pr('folder-01'), 'folders'], [vi('u-fields'), 'union'], ['assets/social/c2-1.webp', 'bio'],
-    [vi('crown-8'), 'crown'], [pr('card-01'), 'cards'], [pk(12), 'bags'], ['assets/social/c5-3.webp', 'innova']
+    [vi('crown-8'), 'crown'], [pr('card-01'), 'cards'], [pk(12), 'bags'], ['assets/social/c5-3.webp', 'innova'], ['assets/social/c8-5.webp', 'zoy']
   ];
 
   const MARKS = [
