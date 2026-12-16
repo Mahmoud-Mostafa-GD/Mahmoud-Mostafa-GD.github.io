@@ -1,5 +1,5 @@
 /* =========================================================
-   Mahmoud Mostafa — Landing page V2 · "Editorial Noir"
+   Mahmoud Mostafa — Portfolio V3 · "Editorial Noir"
    ========================================================= */
 (() => {
   'use strict';
@@ -207,7 +207,7 @@
      FIT TEXT — hero name & LET'S TALK
      --------------------------------------------------------- */
   const w100 = el => { el.style.fontSize = '100px'; return el.getBoundingClientRect().width; };
-  const talk = $('#talk'), talkWord = $('.contact__word');
+  const talk = $('#talk');
   // Where the ink of a word actually sits inside its line box (line-height 1).
   // Lama Condensed caps overshoot the em box, so we measure instead of guessing.
   const gctx = document.createElement('canvas').getContext('2d');
@@ -226,27 +226,15 @@
     const GAP = 0.07;                                            // gap between the two words (em)
     const k = (a.bottom - a.top + b.bottom - b.top) / 100 + GAP; // ink height of both lines (em)
     let s, H;
-    if (isMobile()) { // portrait on top, both words fill the width
-      s = 0.96 * W / Math.max(r1, r2);
-      H = Math.min(vh * 0.3, W * 0.7);
-    } else {          // big portrait on the left = exact height of the two lines; words fill the rest
-      const gap = parseFloat(getComputedStyle(name).columnGap) || 0;
-      s = Math.min((0.96 * W - gap) / (Math.max(r1, r2) + 0.74 * k), (vh - 330) / k);
-      H = k * s;
-    }
+    const gap=parseFloat(getComputedStyle(name).columnGap)||0;
+    s=(0.97*W-gap)/(Math.max(r1,r2)+0.74*k);
+    H=s*k;
     h1.style.fontSize = h2.style.fontSize = s + 'px';
     const i1 = ink(t1, s), i2 = ink(t2, s), pad = 6;
     h1.style.marginTop = (pad - i1.top) + 'px';                                   // ink starts `pad` below the top
     h2.style.marginTop = (s * GAP - ((s - i1.bottom) + i2.top)) + 'px';           // even gap between words
     arch.style.height = H + 'px'; arch.style.width = H * 0.74 + 'px';
     arch.style.marginTop = isMobile() ? '' : pad + 'px';                          // top of arch = top of ink
-    // LET'S TALK fills the footer width; each letter gets its slice of one foil gradient
-    const cw = $('.contact__top').clientWidth;
-    talkWord.style.fontSize = '';
-    talk.style.fontSize = (97 * cw / w100(talkWord)) + 'px';
-    talkWord.style.fontSize = '';
-    const ww = talkWord.getBoundingClientRect().width;
-    $$('.ch', talkWord).forEach(c => { c.style.backgroundSize = `${ww}px 100%`; c.style.backgroundPosition = `${-c.offsetLeft}px 0`; });
   }
 
   /* ---------------------------------------------------------
@@ -267,6 +255,7 @@
   /* ---------------------------------------------------------
      INDEX
      --------------------------------------------------------- */
+  $('[data-count="19"]').dataset.count=P.length;
   const list = $('.index__list');
   const filters = $('.index__filters');
   const groups = ['All', 'Social Media', 'Print', 'Packaging', 'Identity'];
@@ -352,6 +341,8 @@
   function fillCase(i) {
     cur = (i + P.length) % P.length;
     const p = P[cur], nx = P[(cur + 1) % P.length];
+
+    if(location.hash!=='#project/'+p.key) history.replaceState(history.state,'','#project/'+p.key);
     $('.case__no').textContent = `${pad2(cur + 1)} / ${pad2(P.length)}`;
     $('.case__crumb').textContent = `${cat(p.d)} — ${p.full || p.name}`;
     $('.case__cat').textContent = `${cat(p.d)} · ${pad2(p.items.length)} ${T('pieces', 'قطعة')}`;
@@ -359,28 +350,48 @@
     $('.case__desc').textContent = p.desc;
     $('.case__meta').innerHTML = p.meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
     gal.className = 'case__gallery cols-' + (p.cols || 3);
-    gal.innerHTML = p.items.map(s => `<button aria-label="${T('Zoom image', 'تكبير الصورة')}"><img src="${s}" alt="${p.name}" loading="lazy" decoding="async"></button>`).join('');
+    gal.innerHTML = p.items.map(s => s.endsWith('.mp4') ? '<video style="width:100%;margin-bottom:20px" controls playsinline preload="metadata" src="'+s+'"></video>' : `<button aria-label="${T('Zoom image', 'تكبير الصورة')}"><img src="${s}" alt="${p.name}" loading="lazy" decoding="async"></button>`).join('');
     $$('button', gal).forEach(b => { galIO.observe(b); b.addEventListener('click', () => zoom($('img', b).src)); });
     $('.case__following b').textContent = nx.full || nx.name;
     $('.case__hire').dataset.need = p.d === 'Social Media' ? 'Social media designs' : p.d === 'Print' ? 'Print design' : p.d === 'Packaging' ? 'Packaging design' : 'Logo / brand identity';
     csScroll.scrollTop = 0;
   }
   function openCase(i) {
+    clearTimeout(closeTimer);
+    if(!location.hash.startsWith('#project/')) history.pushState({project:true,from:location.hash},'','#project/'+P[i].key);
     fillCase(i);
     cs.hidden = false;
     document.body.classList.add('lock');
     requestAnimationFrame(() => requestAnimationFrame(() => cs.classList.add('open')));
     peek.classList.remove('on');
-    setTimeout(() => $('.case__close').focus(), 50);
+    setTimeout(() => $('.case__close').focus({preventScroll:true}), 50);
   }
+  let closeTimer;
+  function syncCase(){
+    const i=P.findIndex(p=>'#project/'+p.key===location.hash);
+    if(i>=0){ if(cs.hidden || !cs.classList.contains('open') || cur!==i) openCase(i); }
+    else if(!cs.hidden) closeCase();
+  }
+  addEventListener('hashchange',syncCase);
+  addEventListener('load',syncCase);
+  $('.copyProject').onclick=async e=>{
+    const b=e.currentTarget;
+    try {await navigator.clipboard.writeText(location.href);b.textContent=T('Copied ✓','تم النسخ ✓');setTimeout(()=>b.textContent=T('Copy project link','نسخ رابط المشروع'),1800)}
+    catch{prompt(T('Project link','رابط المشروع'),location.href)}
+  };
   function closeCase() {
+    clearTimeout(swapTimer);csScroll.style.opacity=1;
+    if(location.hash.startsWith('#project/')) history.replaceState(null,'',location.pathname+location.search+(history.state?.from||''));
+    gal.querySelectorAll('video').forEach(v=>v.pause());
     cs.classList.remove('open');
     document.body.classList.remove('lock');
-    setTimeout(() => { cs.hidden = true; gal.innerHTML = ''; }, 900);
+    closeTimer=setTimeout(() => { cs.hidden = true; gal.innerHTML = ''; }, 900);
   }
+  let swapTimer;
   function swapCase(i) {
+    clearTimeout(swapTimer);
     csScroll.style.transition = 'opacity .3s'; csScroll.style.opacity = 0;
-    setTimeout(() => { fillCase(i); csScroll.style.opacity = 1; }, 300);
+    swapTimer=setTimeout(() => { fillCase(i); csScroll.style.opacity = 1; }, 300);
   }
   $('.case__close').addEventListener('click', closeCase);
   $('.case__prev').addEventListener('click', () => swapCase(cur - 1));
@@ -419,7 +430,7 @@
   /* ---------------------------------------------------------
      REEL
      --------------------------------------------------------- */
-  const reel = $('#reel'), reelSec = $('.reel'), reelFrame = $('.reel__frame');
+  const reel = $('#fullReel'), reelSec = $('.reel'), reelFrame = $('.reel__frame');
   // With a YouTube ID the player is only created on click (click-to-load keeps the page light and cookie-free until then)
   const ytRaw = (reelFrame.dataset.yt || '').trim();
   const ytId = (ytRaw.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1] || (/^[\w-]{11}$/.test(ytRaw) ? ytRaw : '');
@@ -552,7 +563,9 @@
   const top = $('.top'), prog = $('.progress span'), cards = $$('.card'), steps = $('.steps'), stepEls = $$('.step');
   const hw1 = $('#hw1'), hw2 = $('#hw2'), clientsView = $('.clients__view'), compare = $('.compare');
   let lastY = scrollY, vel = 0, skew = 0;
+  const contactSection = document.getElementById('contact');
   function onScroll() {
+    document.body.classList.toggle('readingContact',contactSection.getBoundingClientRect().top < innerHeight - 100);
     const y = scrollY, vh = innerHeight;
     if (Math.abs(y - lastY) > 4) peek.classList.remove('on');
     top.classList.toggle('solid', y > 40);
@@ -562,9 +575,9 @@
     prog.style.transform = `scaleX(${clamp(y / (document.documentElement.scrollHeight - vh))})`;
 
     // hero name drifts apart as you leave
-    if (!isMobile() && y < vh * 1.2) {
-      hw1.style.transform = `translate3d(${y * 0.22}px,0,0)`;
-      hw2.style.transform = `translate3d(${y * 0.12}px,0,0)`;
+    if (!reduce && !isMobile() && y < vh * 1.2) {
+      hw1.style.transform = `translate3d(${y * 0.036}px,0,0)`;
+      hw2.style.transform = `translate3d(${y * 0.018}px,0,0)`;
     }
 
     // statement words light up
@@ -599,6 +612,25 @@
     }
   }
   addEventListener('scroll', onScroll, { passive: true });
+
+  // A deliberate pause control keeps pointer hover from stopping the client names.
+  const pauseClients = document.querySelector('#pauseClients');
+  const clientTrack = document.querySelector('.clients__track');
+  let pausedClients = false;
+  try {pausedClients = localStorage.getItem('mmPauseClients') === 'yes'}catch{}
+  function showClientState(){
+    clientTrack.style.animationPlayState = pausedClients ? 'paused' : 'running';
+    const label = pausedClients ? T('Play brand ticker','تشغيل شريط العلامات') : T('Pause brand ticker','إيقاف شريط العلامات');
+    pauseClients.setAttribute('aria-label',label);
+    pauseClients.title=label;
+    pauseClients.textContent=pausedClients?'▶':'Ⅱ';
+  }
+  pauseClients.onclick=()=>{
+    pausedClients=!pausedClients;
+    try{localStorage.setItem('mmPauseClients',pausedClients?'yes':'no')}catch{}
+    showClientState();
+  };
+  showClientState();
 
   // per-frame: velocity skew, cursor, peek, hero spotlight
   const cursor = $('.cur'), ring = $('.cur__ring'), dot = $('.cur__dot'), ringLab = $('em', ring);
@@ -702,13 +734,16 @@
      --------------------------------------------------------- */
   (() => {
     const out = $('#count'), bar = $('.curtain__bar span');
+    let fast=reduce;
+    try {fast ||= !!localStorage.getItem('mmSeen3');localStorage.setItem('mmSeen3','1')}catch{}
+    document.body.classList.toggle('returning',fast);
     let n = 0, ready = false, done = false;
     const fontsReady = (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { ready = true; });
     const timer = setInterval(() => {
       n = Math.min(ready ? 100 : 86, n + (ready ? 6 : 3));
       out.textContent = pad2(n); bar.style.width = n + '%';
       if (n >= 100) finish();
-    }, 40);
+    }, 22);
     function finish() {
       if (done) return; done = true;
       clearInterval(timer);
@@ -717,10 +752,10 @@
       setTimeout(() => {
         document.body.classList.add('is-ready');
         setTimeout(() => document.body.classList.remove('is-loading'), 900);
-      }, 250);
+      }, fast?0:80);
     }
     fontsReady.then(() => { fitAll(); layoutH(); });
-    setTimeout(finish, 4000);
+    if(fast) fontsReady.then(finish);setTimeout(finish, fast?350:1800);
   })();
 
 
@@ -785,7 +820,7 @@
       ['#ai .aiv__head', 'AI video ads — tap one to play with sound 🔊', 'إعلانات فيديو بالذكاء الاصطناعي — اضغط للتشغيل 🔊'],
       ['#services .services__head', 'Need one of these? I\'m available now', 'تحتاج واحدة منها؟ أنا متاح الآن'],
       ['#process .process__head', 'Four simple steps — no headache', 'أربع خطوات بسيطة — بلا تعقيد'],
-      ['#values .values__head'],
+      ['#pack .studioInfo'],
       ['#about .about__text', 'Yep, that\'s me 😄', 'نعم، هذا أنا 😄'],
       ['.marks__head'],
       ['.reel__frame', 'My reel — hit play ▶', 'فيديو أعمالي — شغّله ▶'],
@@ -800,6 +835,24 @@
     bubble.className = 'buddy__bubble'; bubble.setAttribute('role', 'status'); bubble.setAttribute('aria-live', 'polite');
     bubble.innerHTML = '<p></p>';
     document.body.append(box, bubble);
+    const closeBuddy=document.createElement('button');
+    closeBuddy.className='hideBuddy'; closeBuddy.setAttribute('aria-label',T('Hide character','إخفاء الشخصية'));
+    closeBuddy.textContent='×';
+    box.append(closeBuddy);
+    const toggle=$('#buddySwitch');
+    let hidden=false;
+    try{hidden=localStorage.getItem('buddy3')==='off'}catch{}
+    function displayBuddy(){
+      document.body.classList.toggle('noBuddy',hidden);
+      toggle.textContent=hidden?T('+ Show buddy','+ إظهار الشخصية'):T('× Hide buddy','× إخفاء الشخصية');
+      toggle.setAttribute('aria-pressed',String(!hidden));
+      toggle.setAttribute('aria-label',hidden?T('Show character','إظهار الشخصية'):T('Hide character','إخفاء الشخصية'));
+    }
+    displayBuddy();
+    closeBuddy.onclick=()=>toggle.click();
+    toggle.onclick=()=>{hidden=!hidden;displayBuddy();try{localStorage.setItem('buddy3',hidden?'off':'on')}catch{}};
+    let prop='',lastActivity=performance.now();
+    for(const type of ['pointermove','scroll','keydown']) addEventListener(type,()=>{lastActivity=performance.now()},{passive:true});
     const cv = $('canvas', box), ctx = cv.getContext('2d'), say = $('p', bubble);
     const smallQ = matchMedia('(max-width: 820px)');
     let S = smallQ.matches ? 2 : 3;
@@ -841,6 +894,11 @@
       // mouth: 0 smile · 1 open · 2 closed
       if (p.mouth === 1) stamp(g, OX + 6, hy + 14, 'TKKKKT');
       if (p.mouth === 2) stamp(g, OX + 6, hy + 14, 'rrrrrr');
+      if(p.prop==='camera'){
+        ['..KKKK...','KKzzzzKKK','KTLKKKzzK','KzKWTZKzK','KzzKKKzzK','KKKKKKKKK'].forEach((r,i)=>stamp(g,3,17+i,r));
+      }else if(p.prop==='pencil'){
+        for(let i=0;i<10;i++) stamp(g,2+(i>>1),13+i,i===0?'K':i<3?'tL':i===9?'rrr':'KLL');
+      }
       ctx.clearRect(0, 0, W, H);
       g.forEach((row, y) => [...row].forEach((c, x) => { const col = PX[c]; if (col) { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); } }));
     }
@@ -874,14 +932,17 @@
     let x = innerWidth - 80, y = -200, tx = x, dir = -1, cur = null, jump = null, on = false;
     let glintNext = 4000, idleUntil = 0, resting = false, nextPick = 0, blinkAt = 0, blinkUntil = 0, glintAt = 0, holdUntil = 0;
     let bw = 0, bh = 0, mx = -1, my = -1, last = performance.now(), lastKey = '';
-    const ground = p => (p ? p.el.getBoundingClientRect().top : innerHeight - 2);
+    const ground = p => smallQ.matches?innerHeight-12:(p ? p.el.getBoundingClientRect().top : innerHeight - 2);
     function range(p) {
+      if(smallQ.matches) return [AR?44:innerWidth-44,AR?44:innerWidth-44];
+      if(p?.el.classList.contains('hero__base'))return AR?[innerWidth*.6,innerWidth*.91]:[innerWidth*.09,innerWidth*.40];
       const half = W * S / 2 - 6 * S;   // the visible body is narrower than the canvas
       let a = M + half, b = innerWidth - M - half;
       if (p) { const r = p.el.getBoundingClientRect(); a = Math.max(a, r.left + half); b = Math.min(b, r.right - half); }
       return a > b ? [(a + b) / 2, (a + b) / 2] : [a, b];
     }
     function pick() {
+      if(smallQ.matches)return null;
       const minY = TOP + H * S * 0.85, maxY = innerHeight - 28;
       let best = null, bestD = Infinity;
       for (const p of PERCHES) {
@@ -917,7 +978,12 @@
     function frame(now) {
       requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (!on) return;
+      if (!on||hidden) return;
+      if(now>nextPick){
+        const el=document.elementFromPoint(innerWidth*.48,innerHeight*.52)?.closest('section');
+        prop=['ai','reel'].includes(el?.id)?'camera':['work','services','pack','process'].includes(el?.id)?'pencil':'';
+        box.classList.toggle('docked',scrollY<innerHeight*.4 || $('.rules').getBoundingClientRect().bottom>120);
+      }
       let walking = false, air = false;
 
       if (now > nextPick && !jump) { nextPick = now + 180; const p = pick(); if (p !== cur) startJump(p, now); }
@@ -930,7 +996,7 @@
         air = t < 0.92;
         if (t >= 1) {
           cur = jump.p; jump = null; tx = x; idleUntil = now + 900;
-          if (cur && cur.line && !said.has(cur)) { said.add(cur); if (now > holdUntil) talk(cur.line, { wave: cur.wave }); }
+          if (cur && cur.line && !said.has(cur) && cur.el!==$('.hero__base') && !smallQ.matches) { said.add(cur); if (now > holdUntil) talk(cur.line, { wave: cur.wave }); }
         }
       } else {
         y = ground(cur);
@@ -961,12 +1027,13 @@
       // pose
       if (now > blinkAt) { blinkUntil = now + 130; blinkAt = now + 2200 + Math.random() * 3400; }
       if (!reduce && now > glintNext) { glintAt = now; glintNext = now + 5000 + Math.random() * 4000; }
-      const waving = now < waveUntil;
+      const idle=!reduce && now-lastActivity>5500 && !walking && !air;
+      const waving = now < waveUntil || idle && now%7200<1450;
       let lx = 0, ly = 0;
       if (walking || air) lx = dir;
       else if (mx >= 0) { const ddx = mx - x; lx = Math.abs(ddx) < 40 ? 0 : Math.sign(ddx); ly = my < top + 6 * S ? -1 : 0; }
       const p = {
-        lift: air || !walking ? 0 : [1, 0, 2, 0][Math.floor(now / 120) % 4],
+        prop:air?"":prop, lift: air || !walking ? 0 : [1, 0, 2, 0][Math.floor(now / 120) % 4],
         tuck: air, armL: air ? 0 : -1, armR: air ? 0 : waving ? Math.floor(now / 170) % 2 : -1,
         happy: waving || air, blink: now < blinkUntil, lx, ly,
         glint: now - glintAt < 6 * 55 ? Math.floor((now - glintAt) / 55) : -1,
